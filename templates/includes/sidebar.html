@@ -1,0 +1,68 @@
+{% load static %}
+<aside class="app-sidebar bg-dark sidebar-dark-primary shadow" data-bs-theme="dark">
+  <div class="sidebar-brand">
+    <a href="/" class="brand-link">
+      <span class="brand-text fw-bold">Région Dakhla</span>
+    </a>
+  </div>
+
+  <div class="sidebar-wrapper">
+    <nav class="mt-2">
+      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
+
+        <li class="nav-header">PRINCIPAL</li>
+
+        <li class="nav-item">
+          <a href="{% url 'dashboard:index' %}" class="nav-link">
+            <i class="nav-icon fas fa-tachometer-alt"></i>
+            <p>Tableau de bord</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="{% url 'appels_offres:liste' %}" class="nav-link">
+            <i class="nav-icon fas fa-file-contract"></i>
+            <p>Appels d'offres</p>
+          </a>
+        </li>
+
+        {% if request.user.role == 'fonctionnaire' or request.user.role == 'admin' %}
+        <li class="nav-item">
+          <a href="{% url 'appels_offres:ajouter' %}" class="nav-link">
+            <i class="nav-icon fas fa-plus-circle"></i>
+            <p>Nouvel AO</p>
+          </a>
+        </li>
+        {% endif %}
+
+        {% if request.user.role == 'admin' or request.user.role == 'directeur' %}
+        <li class="nav-header">GESTION</li>
+
+        {% if request.user.role == 'admin' %}
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon fas fa-users"></i>
+            <p>Utilisateurs</p>
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="nav-item">
+          <a href="{% url 'dashboard:statistiques' %}" class="nav-link">
+            <i class="nav-icon fas fa-chart-bar"></i>
+            <p>Statistiques</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="#" class="nav-link">
+            <i class="nav-icon fas fa-cog"></i>
+            <p>Paramètres</p>
+          </a>
+        </li>
+        {% endif %}
+
+      </ul>
+    </nav>
+  </div>
+</aside>

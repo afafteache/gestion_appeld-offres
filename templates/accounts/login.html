@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion | Région Dakhla</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,700">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{% static 'css/adminlte.min.css' %}">
+</head>
+<body class="hold-transition login-page">
+<div class="login-box">
+
+  <div class="login-logo">
+    <b>Région</b> Dakhla-Oued Ed-Dahab<br>
+    <small class="text-muted">Suivi des Appels d'Offres</small>
+  </div>
+
+  <div class="card">
+    <div class="card-body login-card-body">
+      <p class="login-box-msg">Connectez-vous pour accéder à votre espace</p>
+
+      {% if form.errors %}
+        <div class="alert alert-danger">
+          <i class="fas fa-exclamation-triangle mr-2"></i>
+          Identifiant ou mot de passe incorrect.
+        </div>
+      {% endif %}
+
+      <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="input-group mb-3">
+          <input type="text" name="username" class="form-control"
+                 placeholder="Nom d'utilisateur" required autofocus>
+          <div class="input-group-append">
+            <div class="input-group-text"><i class="fas fa-user"></i></div>
+          </div>
+        </div>
+
+        <div class="input-group mb-3">
+          <input type="password" name="password" class="form-control"
+                 placeholder="Mot de passe" required>
+          <div class="input-group-append">
+            <div class="input-group-text"><i class="fas fa-lock"></i></div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <i class="fas fa-sign-in-alt mr-2"></i> Se connecter
+        </button>
+      </form>
+
+      <p class="mt-3 mb-0 text-center text-muted" style="font-size:12px;">
+        Conseil Régional Dakhla-Oued Ed-Dahab &copy; 2026
+      </p>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.6.2/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/adminlte.min.js' %}"></script>
+</body>
+</html>
