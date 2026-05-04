@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if ao %}Modifier{% else %}Nouvel{% endif %} appel d'offres{% endblock %}
+{% block page_title %}{% if ao %}Modifier l'appel d'offres{% else %}Nouvel appel d'offres{% endif %}{% endblock %}
+{% block page_subtitle %}{% if ao %}{{ ao.numero_ao }}{% else %}Remplissez le formulaire ci-dessous{% endif %}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'appels_offres:liste_ao' %}" class="tb-icon-btn" title="Retour">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard:redirect' %}">Tableau de bord</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'appels_offres:liste_ao' %}">Appels d'offres</a></li>
+    <li class="breadcrumb-item active">{% if ao %}Modifier{% else %}Nouveau{% endif %}</li>
+  </ol>
+</nav>
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+
+      <!-- Informations de base -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-file-text"></i> Informations de base</div>
+        <div class="card-body">
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.numero_ao.id_for_label }}">
+                Numéro AO <span style="color:#dc2626;">*</span>
+              </label>
+              {{ form.numero_ao }}
+              {% if form.numero_ao.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.numero_ao.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.statut.id_for_label }}">
+                Statut <span style="color:#dc2626;">*</span>
+              </label>
+              {{ form.statut }}
+              {% if form.statut.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.statut.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="{{ form.objet.id_for_label }}">
+                Objet <span style="color:#dc2626;">*</span>
+              </label>
+              {{ form.objet }}
+              {% if form.objet.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.objet.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.type_ao.id_for_label }}">
+                Type <span style="color:#dc2626;">*</span>
+              </label>
+              {{ form.type_ao }}
+              {% if form.type_ao.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.type_ao.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.nature.id_for_label }}">
+                Nature <span style="color:#dc2626;">*</span>
+              </label>
+              {{ form.nature }}
+              {% if form.nature.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.nature.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+              {{ form.description }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Données financières -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-currency-exchange"></i> Données financières</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.montant_estime.id_for_label }}">Montant estimé (MAD)</label>
+              {{ form.montant_estime }}
+              {% if form.montant_estime.errors %}
+                <div style="color:#dc2626;font-size:12px;margin-top:4px;">{{ form.montant_estime.errors|join:", " }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dates -->
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-calendar3"></i> Dates</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.date_publication.id_for_label }}">Date de publication</label>
+              {{ form.date_publication }}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="{{ form.date_limite.id_for_label }}">Date limite de dépôt</label>
+              {{ form.date_limite }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Colonne droite -->
+    <div class="col-lg-4">
+      <div class="card" style="position:sticky;top:calc(var(--tb-h) + 20px);">
+        <div class="card-header"><i class="bi bi-send"></i> Enregistrement</div>
+        <div class="card-body d-flex flex-column gap-2">
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+
+          <button type="submit" class="btn btn-primary w-100" style="padding:11px;">
+            <i class="bi bi-{% if ao %}check2{% else %}plus-lg{% endif %} me-2"></i>
+            {% if ao %}Enregistrer les modifications{% else %}Créer l'appel d'offres{% endif %}
+          </button>
+          <a href="{% if ao %}{% url 'appels_offres:detail_ao' ao.pk %}{% else %}{% url 'appels_offres:liste_ao' %}{% endif %}"
+             class="btn btn-outline-secondary w-100">
+            Annuler
+          </a>
+
+          {% if ao %}
+          <hr style="border-color:var(--border);">
+          <div style="font-size:12px;color:var(--muted);">
+            <div>Créé le {{ ao.date_creation|date:"d/m/Y" }}</div>
+            {% if ao.date_modification %}
+            <div>Modifié le {{ ao.date_modification|date:"d/m/Y à H:i" }}</div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Style uniforme pour tous les inputs du formulaire */
+  #main input[type="text"],
+  #main input[type="number"],
+  #main input[type="date"],
+  #main select,
+  #main textarea {
+    display:block; width:100%;
+    border:1.5px solid var(--border); border-radius:9px;
+    padding:9px 13px; font-size:13.5px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    transition:border-color .18s,box-shadow .18s;
+    outline:none; background:#fff; color:var(--text);
+  }
+  #main input:focus, #main select:focus, #main textarea:focus {
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(59,130,246,.13);
+  }
+  #main textarea { min-height:100px; resize:vertical; }
+</style>
+{% endblock %}

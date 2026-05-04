@@ -1,6 +1,37 @@
+# Environnement virtuel
 env/
+venv/
+.env
+*.env
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+dist/
+build/
+
+# Django
 db.sqlite3
+*.log
+staticfiles/
+mediafiles/
+media/
+
+# Secrets (CRITIQUE)
+config/settings_local.py
+local_settings.py
+
+# IDE
 .vscode/
-static/plugins/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

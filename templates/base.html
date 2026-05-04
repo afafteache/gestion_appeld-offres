@@ -1,151 +1,243 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Suivi AO | Conseil Régional Dakhla{% endblock %}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/styles/overlayscrollbars.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{% static 'css/adminlte.min.css' %}">
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Appels d'Offres — Conseil Régional{% endblock %}</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --sb-w: 256px;
+      --tb-h: 60px;
+      --sb-bg: #111827;
+      --sb-hover: rgba(255,255,255,.06);
+      --sb-active-bg: rgba(99,179,237,.12);
+      --sb-active-border: #63b3ed;
+      --sb-text: #9ca3af;
+      --sb-text-active: #f9fafb;
+      --accent: #3b82f6;
+      --accent-dark: #2563eb;
+      --page-bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success-bg: #ecfdf5; --success-text: #065f46;
+      --warning-bg: #fffbeb; --warning-text: #92400e;
+      --danger-bg:  #fef2f2; --danger-text:  #991b1b;
+      --info-bg:    #eff6ff; --info-text:    #1e40af;
+      --neutral-bg: #f8fafc; --neutral-text: #475569;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--page-bg); color:var(--text); font-size:14px; line-height:1.6; }
+
+    /* SIDEBAR */
+    #sidebar {
+      position:fixed; inset:0 auto 0 0; width:var(--sb-w);
+      background:var(--sb-bg); display:flex; flex-direction:column;
+      z-index:1040; transition:transform .28s cubic-bezier(.4,0,.2,1);
+    }
+    .sb-logo { display:flex; align-items:center; gap:11px; padding:18px 20px; border-bottom:1px solid rgba(255,255,255,.07); text-decoration:none; }
+    .sb-logo-icon { width:36px; height:36px; border-radius:9px; background:var(--accent); display:flex; align-items:center; justify-content:center; color:#fff; font-size:17px; flex-shrink:0; }
+    .sb-logo-text { font-size:13px; font-weight:700; color:#f9fafb; line-height:1.25; }
+    .sb-logo-text span { display:block; font-size:10.5px; font-weight:400; color:var(--sb-text); letter-spacing:.04em; }
+    .sb-nav { flex:1; overflow-y:auto; padding:14px 0; scrollbar-width:none; }
+    .sb-nav::-webkit-scrollbar { display:none; }
+    .sb-section { font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:rgba(156,163,175,.4); padding:14px 20px 5px; }
+    .sb-link { display:flex; align-items:center; gap:10px; padding:9px 20px; color:var(--sb-text); font-size:13.5px; font-weight:400; text-decoration:none; border-left:3px solid transparent; transition:all .18s; }
+    .sb-link i { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+    .sb-link:hover { color:var(--sb-text-active); background:var(--sb-hover); }
+    .sb-link.active { color:var(--sb-text-active); font-weight:600; background:var(--sb-active-bg); border-left-color:var(--sb-active-border); }
+    .sb-footer { padding:14px 18px; border-top:1px solid rgba(255,255,255,.07); }
+    .sb-user { display:flex; align-items:center; gap:9px; }
+    .sb-avatar { width:34px; height:34px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+    .sb-user-name { font-size:12.5px; font-weight:600; color:#f9fafb; }
+    .sb-user-role { font-size:11px; color:var(--sb-text); }
+    .sb-logout { margin-left:auto; width:30px; height:30px; border-radius:8px; background:transparent; border:1px solid rgba(255,255,255,.1); display:flex; align-items:center; justify-content:center; color:var(--sb-text); text-decoration:none; transition:all .18s; }
+    .sb-logout:hover { background:rgba(255,255,255,.08); color:#f9fafb; }
+
+    /* TOPBAR */
+    #topbar { position:fixed; top:0; left:var(--sb-w); right:0; height:var(--tb-h); background:var(--card); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 24px; gap:14px; z-index:1030; }
+    .tb-toggle { display:none; width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:transparent; align-items:center; justify-content:center; cursor:pointer; color:var(--muted); }
+    .tb-title h1 { font-size:16px; font-weight:700; color:var(--text); line-height:1.2; }
+    .tb-title p  { font-size:11.5px; color:var(--muted); }
+    .tb-action-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 16px; border-radius:9px; background:var(--accent); color:#fff; border:none; font-size:13px; font-weight:600; text-decoration:none; cursor:pointer; transition:background .18s; font-family:'Plus Jakarta Sans',sans-serif; }
+    .tb-action-btn:hover { background:var(--accent-dark); color:#fff; }
+    .tb-icon-btn { width:36px; height:36px; border-radius:9px; border:1px solid var(--border); background:transparent; display:flex; align-items:center; justify-content:center; color:var(--muted); cursor:pointer; text-decoration:none; transition:all .18s; }
+    .tb-icon-btn:hover { background:var(--page-bg); color:var(--text); }
+
+    /* MAIN */
+    #main { margin-left:var(--sb-w); margin-top:var(--tb-h); padding:26px 28px; min-height:calc(100vh - var(--tb-h)); animation:fadeUp .3s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+    /* CARDS */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+    .card-header { background:transparent; border-bottom:1px solid var(--border); padding:16px 22px; font-size:14px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; }
+    .card-header i { color:var(--accent); font-size:15px; }
+    .card-body { padding:22px; }
+
+    /* STAT CARDS */
+    .stat-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px 22px; display:flex; align-items:center; gap:16px; }
+    .stat-icon { width:50px; height:50px; border-radius:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:21px; }
+    .si-blue   { background:#dbeafe; color:#1d4ed8; }
+    .si-green  { background:#d1fae5; color:#059669; }
+    .si-amber  { background:#fef3c7; color:#d97706; }
+    .si-red    { background:#fee2e2; color:#dc2626; }
+    .si-violet { background:#ede9fe; color:#7c3aed; }
+    .si-teal   { background:#ccfbf1; color:#0f766e; }
+    .stat-val  { font-size:28px; font-weight:800; color:var(--text); line-height:1; }
+    .stat-lbl  { font-size:12.5px; color:var(--muted); margin-top:3px; }
+
+    /* TABLE */
+    .tbl { width:100%; border-collapse:collapse; }
+    .tbl thead th { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); background:#f8fafc; border-bottom:1px solid var(--border); padding:11px 16px; white-space:nowrap; }
+    .tbl tbody td { padding:13px 16px; border-bottom:1px solid var(--border); vertical-align:middle; font-size:13.5px; }
+    .tbl tbody tr:last-child td { border-bottom:none; }
+    .tbl tbody tr:hover td { background:#f8fafc; }
+
+    /* STATUS BADGES — basé sur le champ `etat` de la table status */
+    .s-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:20px; font-size:11.5px; font-weight:600; white-space:nowrap; }
+    .s-badge::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+    .sb-blue    { background:var(--info-bg);    color:var(--info-text);    }
+    .sb-green   { background:var(--success-bg); color:var(--success-text); }
+    .sb-amber   { background:var(--warning-bg); color:var(--warning-text); }
+    .sb-red     { background:var(--danger-bg);  color:var(--danger-text);  }
+    .sb-neutral { background:var(--neutral-bg); color:var(--neutral-text); }
+
+    /* FORMS */
+    .form-control, .form-select { border:1.5px solid var(--border); border-radius:9px; padding:9px 13px; font-size:13.5px; font-family:'Plus Jakarta Sans',sans-serif; transition:border-color .18s,box-shadow .18s; }
+    .form-control:focus, .form-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(59,130,246,.13); outline:none; }
+    .form-label { font-size:12.5px; font-weight:600; color:var(--text); margin-bottom:5px; }
+    textarea.form-control { resize:vertical; min-height:90px; }
+
+    /* BUTTONS */
+    .btn { font-family:'Plus Jakarta Sans',sans-serif; font-weight:600; border-radius:9px; }
+    .btn-primary { background:var(--accent); border-color:var(--accent); }
+    .btn-primary:hover { background:var(--accent-dark); border-color:var(--accent-dark); }
+    .btn-outline-secondary { border-color:var(--border); color:var(--muted); }
+    .btn-outline-secondary:hover { background:var(--page-bg); color:var(--text); border-color:var(--border); }
+
+    /* ALERTS */
+    .alert { border-radius:11px; border:none; font-size:13.5px; }
+    .alert-success { background:var(--success-bg); color:var(--success-text); }
+    .alert-danger  { background:var(--danger-bg);  color:var(--danger-text);  }
+    .alert-warning { background:var(--warning-bg); color:var(--warning-text); }
+    .alert-info    { background:var(--info-bg);    color:var(--info-text);    }
+
+    /* EMPTY STATE */
+    .empty-state { text-align:center; padding:56px 20px; }
+    .empty-icon  { font-size:52px; color:#cbd5e1; margin-bottom:14px; }
+    .empty-title { font-size:15px; font-weight:700; color:var(--text); margin-bottom:6px; }
+    .empty-text  { font-size:13px; color:var(--muted); margin-bottom:20px; }
+
+    /* BREADCRUMB */
+    .breadcrumb { font-size:12.5px; margin-bottom:18px; }
+    .breadcrumb-item a { color:var(--accent); text-decoration:none; }
+    .breadcrumb-item.active { color:var(--muted); }
+    .breadcrumb-item+.breadcrumb-item::before { color:var(--muted); }
+
+    /* OVERLAY + RESPONSIVE */
+    #overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:1035; }
+    @media (max-width:991.98px) {
+      #sidebar { transform:translateX(-100%); }
+      #sidebar.open { transform:translateX(0); }
+      #overlay.open { display:block; }
+      #topbar { left:0; }
+      .tb-toggle { display:flex; }
+      #main { margin-left:0; padding:18px 16px; }
+    }
+  </style>
+
   {% block extra_css %}{% endblock %}
 </head>
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
-<div class="app-wrapper">
+<body>
 
-  <!-- NAVBAR -->
-  <nav class="app-header navbar navbar-expand bg-body">
-    <div class="container-fluid">
-      <ul class="navbar-nav">
-        <li class="nav-item">
-          <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
-            <i class="bi bi-list"></i>
-          </a>
-        </li>
-        <li class="nav-item d-none d-md-block">
-          <span class="nav-link fw-bold">Conseil Régional — Dakhla-Oued Ed-Dahab</span>
-        </li>
-      </ul>
-      <ul class="navbar-nav ms-auto">
-        <li class="nav-item">
-          <span class="nav-link">
-            <i class="bi bi-person-circle me-1"></i>
-            <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
-            &nbsp;
-            <span class="badge text-bg-primary">{{ request.user.profil.get_role_display }}</span>
-          </span>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'logout' %}" class="nav-link text-danger">
-            <i class="bi bi-box-arrow-right"></i> Déconnexion
-          </a>
-        </li>
-      </ul>
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <a href="{% url 'dashboard:redirect' %}" class="sb-logo">
+    <div class="sb-logo-icon"><i class="bi bi-journal-text"></i></div>
+    <div class="sb-logo-text">
+      Appels d'Offres
+      <span>Conseil Régional</span>
     </div>
+  </a>
+
+  <nav class="sb-nav">
+    {% include 'includes/sidebar.html' %}
   </nav>
 
-  <!-- SIDEBAR -->
-  <aside class="app-sidebar bg-body-secondary shadow" data-bs-theme="dark">
-    <div class="sidebar-brand">
-      <a href="{% url 'dashboard' %}" class="brand-link">
-        <i class="bi bi-building me-2"></i>
-        <span class="brand-text fw-bold" style="font-size:13px;">Conseil Régional</span>
-      </a>
-    </div>
-    <div class="sidebar-wrapper">
-      <nav class="mt-2">
-        <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" role="menu">
-
-          <li class="nav-item">
-            <a href="{% url 'dashboard' %}" class="nav-link {% block nav_dashboard %}{% endblock %}">
-              <i class="nav-icon bi bi-speedometer2"></i>
-              <p>Tableau de bord</p>
-            </a>
-          </li>
-
-          <li class="nav-item">
-            <a href="{% url 'liste_ao' %}" class="nav-link {% block nav_liste %}{% endblock %}">
-              <i class="nav-icon bi bi-file-earmark-text"></i>
-              <p>Appels d'offres</p>
-            </a>
-          </li>
-
-          {% if request.user.profil.role != 'directeur' %}
-          <li class="nav-item">
-            <a href="{% url 'creer_ao' %}" class="nav-link {% block nav_creer %}{% endblock %}">
-              <i class="nav-icon bi bi-plus-circle"></i>
-              <p>Nouvel AO</p>
-            </a>
-          </li>
-          {% endif %}
-
-          {% if request.user.profil.role == 'administrateur' %}
-          <li class="nav-header">ADMINISTRATION</li>
-          <li class="nav-item">
-            <a href="#" class="nav-link">
-              <i class="nav-icon bi bi-people"></i>
-              <p>Utilisateurs</p>
-            </a>
-          </li>
-          {% endif %}
-
-        </ul>
-      </nav>
-    </div>
-  </aside>
-
-  <!-- CONTENT -->
-  <main class="app-main">
-    <div class="app-content-header">
-      <div class="container-fluid">
-        <div class="row">
-          <div class="col-sm-6">
-            <h3 class="mb-0">{% block page_title %}{% endblock %}</h3>
-          </div>
-          <div class="col-sm-6">
-            <ol class="breadcrumb float-sm-end">
-              <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Accueil</a></li>
-              <li class="breadcrumb-item active">{% block breadcrumb %}{% endblock %}</li>
-            </ol>
-          </div>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">
+        {{ request.user.first_name|slice:":1"|upper|default:request.user.username|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+      </div>
+      <div>
+        <div class="sb-user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="sb-user-role">
+          {% with role=request.user.profile.role %}
+            {% if role == 'admin' %}Administrateur
+            {% elif role == 'directeur' %}Directeur
+            {% elif role == 'fonctionnaire' %}Fonctionnaire
+            {% else %}{{ role|default:"Utilisateur" }}{% endif %}
+          {% endwith %}
         </div>
       </div>
+      <a href="{% url 'accounts:logout' %}" class="sb-logout" title="Déconnexion">
+        <i class="bi bi-box-arrow-right" style="font-size:14px;"></i>
+      </a>
     </div>
+  </div>
+</aside>
 
-    <div class="app-content">
-      <div class="container-fluid">
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible">
-              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-              {{ message }}
-            </div>
-          {% endfor %}
-        {% endif %}
-        {% block content %}{% endblock %}
-      </div>
+<!-- TOPBAR -->
+<header id="topbar">
+  <button class="tb-toggle" onclick="toggleSidebar()">
+    <i class="bi bi-list" style="font-size:19px;"></i>
+  </button>
+  <div class="tb-title">
+    <h1>{% block page_title %}Tableau de bord{% endblock %}</h1>
+    <p>{% block page_subtitle %}{% endblock %}</p>
+  </div>
+  {% block topbar_actions %}{% endblock %}
+</header>
+
+<!-- MAIN -->
+<main id="main">
+  {% if messages %}
+    <div class="mb-4">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show d-flex align-items-center gap-2">
+          <i class="bi bi-{% if 'success' in message.tags %}check-circle-fill{% elif 'danger' in message.tags or 'error' in message.tags %}exclamation-triangle-fill{% elif 'warning' in message.tags %}exclamation-circle-fill{% else %}info-circle-fill{% endif %}"></i>
+          {{ message }}
+          <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
     </div>
-  </main>
+  {% endif %}
 
-  <footer class="app-footer">
-    <strong>Conseil Régional Dakhla-Oued Ed-Dahab</strong> &copy; 2026
-    <div class="float-end">Suivi des Appels d'Offres</div>
-  </footer>
+  {% block content %}{% endblock %}
+</main>
 
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2.11.0/browser/overlayscrollbars.browser.es6.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.min.js"></script>
-<script src="{% static 'js/adminlte.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const sw = document.querySelector('.sidebar-wrapper');
-    if (sw && OverlayScrollbarsGlobal?.OverlayScrollbars) {
-      OverlayScrollbarsGlobal.OverlayScrollbars(sw, {
-        scrollbars: { theme: 'os-theme-light', autoHide: 'leave', clickScroll: true }
-      });
-    }
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('open');
+  }
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+  // Lien actif sidebar
+  const p = window.location.pathname;
+  document.querySelectorAll('.sb-link').forEach(l => {
+    if (l.getAttribute('href') === p) l.classList.add('active');
   });
 </script>
 {% block extra_js %}{% endblock %}

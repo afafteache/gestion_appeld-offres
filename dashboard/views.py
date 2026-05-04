@@ -1,78 +1,101 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
-from appels_offres.models import AppelOffre, Status
+from django.db import models
+from django.utils import timezone
+
+from accounts.decorators import role_requis
+from appels_offres.models import AppelOffre
 
 
-def dashboard_redirect(request):
-    if not request.user.is_authenticated:
-        return redirect('login')
-    
+@login_required
+def redirect_dashboard(request):
     try:
-        role = request.user.profil.role  # ← correction ici
-    except:
-        return redirect('login')
+        role = request.user.profil.role
+    except Exception:
+        return redirect('accounts:login')
 
-    if role == 'administrateur':
-        return redirect('dashboard_admin')
+    if role == 'admin':
+        return redirect('dashboard:admin')
     elif role == 'directeur':
-        return redirect('dashboard_directeur')
-    else:
-        return redirect('dashboard_fonctionnaire')
+        return redirect('dashboard:directeur')
+    elif role == 'fonctionnaire':
+        return redirect('dashboard:fonctionnaire')
+
+    return redirect('accounts:login')
 
 
 @login_required
-def dashboard_fonctionnaire(request):
-    mes_ao       = AppelOffre.objects.filter(createur=request.user)
-    total        = mes_ao.count()
-    en_preparation = mes_ao.filter(statut__etat='En préparation').count()
-    publies      = mes_ao.filter(statut__etat='Publié').count()
-    notifies     = mes_ao.filter(statut__etat='Notifié').count()
+@role_requis('admin')
+def admin_dashboard(request):
+    total_ao = AppelOffre.objects.count()
+    ao_en_preparation = AppelOffre.objects.filter(statut__etat__icontains='préparation').count()
+    ao_publies = AppelOffre.objects.filter(statut__etat__icontains='publié').count()
+    ao_notifies = AppelOffre.objects.filter(statut__etat__icontains='notifié').count()
 
-    context = {
-        'mes_ao'        : mes_ao,
-        'total'         : total,
-        'en_preparation': en_preparation,
-        'publies'       : publies,
-        'notifies'      : notifies,
-    }
-    return render(request, 'dashboard/fonctionnaire_dashboard.html', context)
+    derniers_ao = (
+        AppelOffre.objects
+        .select_related('statut', 'type_ao', 'nature', 'createur')
+        .order_by('-id_ao')[:10]
+    )
+
+    repartition_statuts = (
+        AppelOffre.objects
+        .values(etat=models.F('statut__etat'))
+        .annotate(count=models.Count('id_ao'))
+    )
+
+    repartition_types = (
+        AppelOffre.objects
+        .values(type=models.F('type_ao__type'))
+        .annotate(count=models.Count('id_ao'))
+    )
+
+    return render(request, 'dashboard/admin_dashboard.html', {
+        'total_ao': total_ao,
+        'ao_en_preparation': ao_en_preparation,
+        'ao_publies': ao_publies,
+        'ao_notifies': ao_notifies,
+        'derniers_ao': derniers_ao,
+        'repartition_statuts': repartition_statuts,
+        'repartition_types': repartition_types,
+        'annee_courante': timezone.now().year,
+    })
 
 
 @login_required
-def dashboard_directeur(request):
-    tous_ao = AppelOffre.objects.all()
-    total   = tous_ao.count()
+@role_requis('directeur')
+def directeur_dashboard(request):
+    total_ao = AppelOffre.objects.count()
+    ao_publies = AppelOffre.objects.filter(statut__etat__icontains='publié').count()
+    ao_notifies = AppelOffre.objects.filter(statut__etat__icontains='notifié').count()
 
-    statuts      = Status.objects.all()
-    stats_statut = []
-    for statut in statuts:
-        count = AppelOffre.objects.filter(statut=statut).count()
-        stats_statut.append({'etat': statut.etat, 'count': count})
+    derniers_ao = (
+        AppelOffre.objects
+        .select_related('statut', 'type_ao', 'nature', 'createur')
+        .order_by('-id_ao')[:10]
+    )
 
-    context = {
-        'tous_ao'    : tous_ao,
-        'total'      : total,
-        'stats_statut': stats_statut,
-    }
-    return render(request, 'dashboard/directeur_dashboard.html', context)
+    return render(request, 'dashboard/directeur_dashboard.html', {
+        'total_ao': total_ao,
+        'ao_publies': ao_publies,
+        'ao_notifies': ao_notifies,
+        'derniers_ao': derniers_ao,
+        'annee_courante': timezone.now().year,
+    })
 
 
 @login_required
-def dashboard_admin(request):
-    from django.contrib.auth.models import User
-    tous_ao    = AppelOffre.objects.all()
-    tous_users = User.objects.all()
+@role_requis('fonctionnaire')
+def fonctionnaire_dashboard(request):
+    mes_ao = (
+        AppelOffre.objects
+        .filter(createur=request.user)
+        .select_related('statut', 'type_ao', 'nature')
+        .order_by('-id_ao')
+    )
 
-    statuts      = Status.objects.all()
-    stats_statut = []
-    for statut in statuts:
-        count = AppelOffre.objects.filter(statut=statut).count()
-        stats_statut.append({'etat': statut.etat, 'count': count})
-
-    context = {
-        'tous_ao'    : tous_ao,
-        'total_ao'   : tous_ao.count(),
-        'total_users': tous_users.count(),
-        'stats_statut': stats_statut,
-    }
-    return render(request, 'dashboard/admin_dashboard.html', context)
+    return render(request, 'dashboard/fonctionnaire_dashboard.html', {
+        'mes_ao': mes_ao,
+        'total_mes_ao': mes_ao.count(),
+        'annee_courante': timezone.now().year,
+    })

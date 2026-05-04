@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}Appels d'offres{% endblock %}
+{% block page_title %}Appels d'offres{% endblock %}
+{% block page_subtitle %}Liste complète des appels d'offres{% endblock %}
+
+{% block topbar_actions %}
+  {% if request.user.profile.role == 'fonctionnaire' or request.user.profile.role == 'admin' %}
+  <a href="{% url 'appels_offres:creer_ao' %}" class="tb-action-btn">
+    <i class="bi bi-plus-lg"></i> Nouvel AO
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Filtres -->
+<div class="card mb-4">
+  <div class="card-body" style="padding:16px 22px;">
+    <form method="get" class="row g-3 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Recherche</label>
+        <div style="position:relative;">
+          <i class="bi bi-search" style="position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:14px;"></i>
+          <input type="text" name="q" class="form-control" placeholder="N° AO, objet…" value="{{ request.GET.q }}" style="padding-left:38px;"/>
+        </div>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select name="type" class="form-select">
+          <option value="">Tous les types</option>
+          {% for t in types %}
+            <option value="{{ t.pk }}" {% if request.GET.type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Nature</label>
+        <select name="nature" class="form-select">
+          <option value="">Toutes</option>
+          {% for n in natures %}
+            <option value="{{ n.pk }}" {% if request.GET.nature == n.pk|stringformat:"s" %}selected{% endif %}>{{ n.nature }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Statut</label>
+        <select name="statut" class="form-select">
+          <option value="">Tous</option>
+          {% for s in statuts %}
+            <option value="{{ s.pk }}" {% if request.GET.statut == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.etat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-fill">
+          <i class="bi bi-funnel me-1"></i>Filtrer
+        </button>
+        <a href="{% url 'appels_offres:liste_ao' %}" class="btn btn-outline-secondary">
+          <i class="bi bi-x"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tableau -->
+<div class="card">
+  <div class="card-header" style="justify-content:space-between;">
+    <span><i class="bi bi-folder2-open"></i> Liste des appels d'offres</span>
+    <span style="font-size:12px;color:var(--muted);font-weight:400;">{{ appels_offres.count|default:"0" }} résultat(s)</span>
+  </div>
+  <div class="card-body p-0">
+    {% if appels_offres %}
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>N° AO</th>
+            <th>Objet</th>
+            <th>Type</th>
+            <th>Nature</th>
+            <th>Statut</th>
+            <th>Date publication</th>
+            <th>Date limite</th>
+            <th>Montant estimé</th>
+            <th>Créateur</th>
+            <th style="width:100px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ao in appels_offres %}
+          <tr>
+            <td><strong style="color:var(--accent);">{{ ao.numero_ao }}</strong></td>
+            <td style="max-width:220px;"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ ao.objet }}">{{ ao.objet }}</div></td>
+            <td><span style="font-size:11.5px;background:#f1f5f9;color:var(--muted);padding:3px 9px;border-radius:6px;font-weight:500;">{{ ao.type_ao|default:"—" }}</span></td>
+            <td style="color:var(--muted);font-size:13px;">{{ ao.nature|default:"—" }}</td>
+            <td>
+              {% if ao.statut %}
+                <span class="s-badge sb-neutral">{{ ao.statut.etat }}</span>
+              {% else %}—{% endif %}
+            </td>
+            <td style="color:var(--muted);white-space:nowrap;">{{ ao.date_publication|date:"d/m/Y"|default:"—" }}</td>
+            <td style="color:var(--muted);white-space:nowrap;">{{ ao.date_limite|date:"d/m/Y"|default:"—" }}</td>
+            <td style="font-weight:600;white-space:nowrap;">{% if ao.montant_estime %}{{ ao.montant_estime|floatformat:0 }} MAD{% else %}—{% endif %}</td>
+            <td style="color:var(--muted);font-size:13px;">{{ ao.createur.get_full_name|default:ao.createur.username }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{% url 'appels_offres:detail_ao' ao.pk %}" class="tb-icon-btn" title="Voir"><i class="bi bi-eye"></i></a>
+                {% if ao.createur == request.user or request.user.profile.role == 'admin' %}
+                <a href="{% url 'appels_offres:modifier_ao' ao.pk %}" class="tb-icon-btn" title="Modifier"><i class="bi bi-pencil"></i></a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div style="padding:16px 22px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:12.5px;color:var(--muted);">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">‹</a></li>
+          {% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+              <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">›</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i class="bi bi-folder2-open"></i></div>
+      <div class="empty-title">Aucun appel d'offres trouvé</div>
+      <div class="empty-text">Modifiez vos filtres ou créez un nouvel appel d'offres.</div>
+      {% if request.user.profile.role == 'fonctionnaire' or request.user.profile.role == 'admin' %}
+      <a href="{% url 'appels_offres:creer_ao' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>Créer un appel d'offres
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
